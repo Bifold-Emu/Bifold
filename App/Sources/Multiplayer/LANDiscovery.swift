@@ -22,7 +22,14 @@ final class LANDiscovery: ObservableObject {
         let game: String
         let host: String
         var id: String { serviceName }
+        /// Address to connect to: a routable one first. A phone plugged into a Mac by USB also
+        /// advertises its 169.254.x.x link-local address, which other phones on Wi-Fi can't reach.
+        var bestAddress: String {
+            addresses.first { !LANDiscovery.isLinkLocal($0) } ?? addresses.first ?? ""
+        }
     }
+
+    nonisolated static func isLinkLocal(_ ip: String) -> Bool { ip.hasPrefix("169.254.") }
 
     @Published private(set) var rooms: [Room] = []
     @Published private(set) var isBrowsing = false
@@ -145,6 +152,7 @@ final class LANDiscovery: ObservableObject {
                 result.append(String(cString: host))
             }
         }
-        return result
+        // Link-local (USB to a Mac, no DHCP) last, so older Bifold builds that join the first address still work.
+        return result.filter { !isLinkLocal($0) } + result.filter { isLinkLocal($0) }
     }
 }

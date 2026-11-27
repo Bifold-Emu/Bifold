@@ -82,6 +82,7 @@ final class MultiplayerManager: ObservableObject {
         let nick = s.nickname, lobby = isPublic ? s.lobbyURL : "", token = isPublic ? s.lobbyToken : ""
         let gameName = preferredGame?.title ?? "", gameID = preferredGame?.titleID ?? 0
         isBusy = true
+        lastError = nil  // don't keep showing an earlier attempt's error
         Task.detached {
             let r = az_mp_host(name, "", "", port, password, Int32(maxPlayers), nick, gameName, gameID, lobby, token)
             await MainActor.run {
@@ -105,6 +106,7 @@ final class MultiplayerManager: ObservableObject {
         ensureInit()
         let nick = AppSettings.shared.nickname
         isBusy = true
+        lastError = nil  // don't keep showing an earlier attempt's error
         Task.detached {
             let r = az_mp_join(address, port, nick, password)
             await MainActor.run {

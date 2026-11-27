@@ -136,7 +136,7 @@ struct MultiplayerView: View {
             }
             ForEach(lan.rooms) { room in
                 Button {
-                    join(room.addresses.first ?? "", room.port, needsPassword: room.hasPassword)
+                    join(room.bestAddress, room.port, needsPassword: room.hasPassword)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {

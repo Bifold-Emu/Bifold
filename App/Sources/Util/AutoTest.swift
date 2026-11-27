@@ -255,7 +255,7 @@ enum RemotePlay {
                                 preferredGame: EmulatorCore.shared.currentGame)
                     case "lan": mp.lan.startBrowsing()
                     case "joinlan":
-                        if let r = mp.lan.rooms.first { mp.join(address: r.addresses.first ?? "", port: r.port, password: "") }
+                        if let r = mp.lan.rooms.first { mp.join(address: r.bestAddress, port: r.port, password: "") }
                         else { log("mp no lan room") }
                     case "join":
                         let a = rest.split(separator: " ")
