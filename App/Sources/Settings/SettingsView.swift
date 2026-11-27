@@ -331,11 +331,81 @@ private struct AboutView: View {
             Section {
                 Link("Bifold 源代码", destination: URL(string: "https://github.com/Bifold-Emu/Bifold")!)
                 Link("Azahar 项目", destination: URL(string: "https://github.com/azahar-emu/azahar")!)
+                NavigationLink("开源许可") { LicensesView() }
             } footer: {
-                Text("Bifold 基于 Azahar 模拟器（Citra 的后继项目），以 GNU GPL 授权，源代码公开。除了几款开源免费的自制游戏（见 设置 › 预置自制游戏），Bifold 不包含任何游戏、系统固件或密钥。请只运行你合法拥有的游戏。Nintendo 3DS 是任天堂的商标；Bifold 与任天堂没有任何关系。")
+                Text("Bifold 基于 Azahar 模拟器（Citra 的后继项目），以 GNU GPL 第 3 版授权，源代码公开。除了几款开源免费的自制游戏（见 设置 › 预置自制游戏），Bifold 不包含任何游戏、系统固件或密钥。请只运行你合法拥有的游戏。Nintendo 3DS 是任天堂的商标；Bifold 与任天堂没有任何关系。")
             }
         }
         .tint(Theme.accent).themedList().navigationTitle("关于 Bifold")
+    }
+}
+
+// MARK: - Open-source licenses
+
+/// One component in App/Licenses/third_party.json (Bifold itself, Azahar and the libraries built
+/// into the app). Their licenses ask for the notices to travel with the binary.
+private struct LicenseEntry: Codable, Identifiable, Hashable {
+    let name: String
+    let license: String
+    let source: String
+    let file: String
+    let about: String
+    var id: String { name }
+}
+
+private enum LicenseCatalog {
+    static var directory: URL? { Bundle.main.url(forResource: "Licenses", withExtension: nil) }
+
+    static let all: [LicenseEntry] = {
+        guard let url = directory?.appendingPathComponent("third_party.json"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([LicenseEntry].self, from: data)) ?? []
+    }()
+
+    static func text(of entry: LicenseEntry) -> String {
+        guard let url = directory?.appendingPathComponent("texts").appendingPathComponent(entry.file),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+        return text
+    }
+}
+
+private struct LicensesView: View {
+    var body: some View {
+        ThemedForm {
+            Section {
+                ForEach(LicenseCatalog.all) { e in
+                    NavigationLink { LicenseDetail(entry: e) } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(e.name).font(.body.weight(.semibold))
+                            Text("\(e.license) · \(e.about)").font(.footnote).foregroundStyle(Theme.secondaryText)
+                        }
+                    }
+                }
+            } footer: {
+                Text("预置自制游戏的许可见 设置 › 预置自制游戏。")
+            }
+        }
+        .tint(Theme.accent).themedList().navigationTitle("开源许可")
+    }
+}
+
+private struct LicenseDetail: View {
+    let entry: LicenseEntry
+    var body: some View {
+        ThemedForm {
+            Section {
+                LabeledContent("许可证", value: entry.license)
+                if let url = URL(string: entry.source) { Link("源代码", destination: url) }
+            } footer: {
+                Text(entry.about)
+            }
+            Section("许可证全文") {
+                Text(LicenseCatalog.text(of: entry))
+                    .font(.system(size: 11, design: .monospaced))
+                    .textSelection(.enabled)
+            }
+        }
+        .tint(Theme.accent).themedList().navigationTitle(entry.name)
     }
 }
 

@@ -14,14 +14,6 @@ index 329af28..e4b9764 100644
  if (ENABLE_ROOM_STANDALONE)
      add_subdirectory(citra_room_standalone)
  endif()
-diff --git a/src/azios b/src/azios
-new file mode 120000
-index 0000000..056b06c
---- /dev/null
-+++ b/src/azios
-@@ -0,0 +1 @@
-+/Users/Pseudo/3DS_iOS/Core
-\ No newline at end of file
 diff --git a/src/common/apple_utils.mm b/src/common/apple_utils.mm
 index e42cfc2..d513107 100644
 --- a/src/common/apple_utils.mm

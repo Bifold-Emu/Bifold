@@ -32,6 +32,9 @@ targets:
       # Free homebrew games shipped with the app, kept as a folder (Bundled/ in the app bundle).
       - path: App/Bundled
         type: folder
+      # Notices for Bifold, Azahar and the libraries built into the app (Settings › 关于 › 开源许可).
+      - path: App/Licenses
+        type: folder
       - path: Core/include
         buildPhase: none
     settings:

@@ -1,0 +1,254 @@
+[
+ {
+  "name": "Bifold",
+  "license": "GPL-3.0-or-later",
+  "source": "https://github.com/Bifold-Emu/Bifold",
+  "file": "GPL-3.0.txt",
+  "about": "本 App。以 GNU GPL 第 3 版（或更高版本）发布，任何人都可以取得、修改和再发布源代码"
+ },
+ {
+  "name": "Azahar",
+  "license": "GPL-3.0-or-later（部分文件 GPL-2.0-or-later）",
+  "source": "https://github.com/azahar-emu/azahar",
+  "file": "GPL-3.0.txt",
+  "about": "模拟核心，Citra 的后继项目"
+ },
+ {
+  "name": "MoltenVK",
+  "license": "Apache-2.0",
+  "source": "https://github.com/KhronosGroup/MoltenVK",
+  "file": "MoltenVK.txt",
+  "about": "Vulkan → Metal"
+ },
+ {
+  "name": "SPIRV-Cross（MoltenVK 内）",
+  "license": "Apache-2.0",
+  "source": "https://github.com/KhronosGroup/SPIRV-Cross",
+  "file": "SPIRV-Cross.txt",
+  "about": "着色器转换"
+ },
+ {
+  "name": "cereal（MoltenVK 内）",
+  "license": "BSD-3-Clause",
+  "source": "https://github.com/USCiLab/cereal",
+  "file": "cereal.txt",
+  "about": "序列化"
+ },
+ {
+  "name": "dynarmic",
+  "license": "0BSD",
+  "source": "https://github.com/azahar-emu/dynarmic",
+  "file": "dynarmic.txt",
+  "about": "ARM 动态重编译（JIT）"
+ },
+ {
+  "name": "oaknut",
+  "license": "MIT",
+  "source": "https://github.com/merryhime/oaknut",
+  "file": "oaknut.txt",
+  "about": "ARM64 代码生成"
+ },
+ {
+  "name": "mcl",
+  "license": "MIT",
+  "source": "https://github.com/azahar-emu/mcl",
+  "file": "mcl.txt",
+  "about": "dynarmic 的工具库"
+ },
+ {
+  "name": "robin-map",
+  "license": "MIT",
+  "source": "https://github.com/Tessil/robin-map",
+  "file": "robin-map.txt",
+  "about": "哈希表"
+ },
+ {
+  "name": "Boost",
+  "license": "BSL-1.0",
+  "source": "https://www.boost.org",
+  "file": "Boost.txt",
+  "about": "通用 C++ 库"
+ },
+ {
+  "name": "Crypto++",
+  "license": "BSL-1.0",
+  "source": "https://github.com/cryptopp-modern/cryptopp-modern",
+  "file": "CryptoPP.txt",
+  "about": "加解密"
+ },
+ {
+  "name": "LibreSSL",
+  "license": "OpenSSL / SSLeay / ISC",
+  "source": "https://www.libressl.org",
+  "file": "LibreSSL.txt",
+  "about": "网络加密"
+ },
+ {
+  "name": "fmt",
+  "license": "MIT",
+  "source": "https://github.com/fmtlib/fmt",
+  "file": "fmt.txt",
+  "about": "文本格式化"
+ },
+ {
+  "name": "ENet",
+  "license": "MIT",
+  "source": "https://github.com/lsalzman/enet",
+  "file": "ENet.txt",
+  "about": "联机网络"
+ },
+ {
+  "name": "cpp-httplib",
+  "license": "MIT",
+  "source": "https://github.com/yhirose/cpp-httplib",
+  "file": "cpp-httplib.txt",
+  "about": "HTTP"
+ },
+ {
+  "name": "cpp-jwt",
+  "license": "MIT",
+  "source": "https://github.com/arun11299/cpp-jwt",
+  "file": "cpp-jwt.txt",
+  "about": "联机大厅认证"
+ },
+ {
+  "name": "JSON for Modern C++",
+  "license": "MIT",
+  "source": "https://github.com/nlohmann/json",
+  "file": "nlohmann-json.txt",
+  "about": "JSON"
+ },
+ {
+  "name": "inih",
+  "license": "BSD-3-Clause",
+  "source": "https://github.com/benhoyt/inih",
+  "file": "inih.txt",
+  "about": "配置文件"
+ },
+ {
+  "name": "teakra",
+  "license": "MIT",
+  "source": "https://github.com/wwylele/teakra",
+  "file": "teakra.txt",
+  "about": "DSP 模拟"
+ },
+ {
+  "name": "SoundTouch",
+  "license": "LGPL-2.1",
+  "source": "https://codeberg.org/soundtouch/soundtouch",
+  "file": "SoundTouch.txt",
+  "about": "音频拉伸"
+ },
+ {
+  "name": "OpenAL Soft",
+  "license": "LGPL-2.0-or-later",
+  "source": "https://github.com/kcat/openal-soft",
+  "file": "OpenAL-Soft.txt",
+  "about": "音频输出"
+ },
+ {
+  "name": "FAAD2",
+  "license": "GPL-2.0-or-later",
+  "source": "https://github.com/knik0/faad2",
+  "file": "FAAD2.txt",
+  "about": "AAC 解码"
+ },
+ {
+  "name": "FFmpeg（仅头文件）",
+  "license": "LGPL-2.1-or-later",
+  "source": "https://ffmpeg.org",
+  "file": "FFmpeg-headers.txt",
+  "about": "录像接口的头文件"
+ },
+ {
+  "name": "Zstandard",
+  "license": "BSD-3-Clause",
+  "source": "https://github.com/facebook/zstd",
+  "file": "Zstandard.txt",
+  "about": "即时存档压缩"
+ },
+ {
+  "name": "xxHash",
+  "license": "BSD-2-Clause",
+  "source": "https://github.com/Cyan4973/xxHash",
+  "file": "xxHash.txt",
+  "about": "哈希"
+ },
+ {
+  "name": "LodePNG",
+  "license": "Zlib",
+  "source": "https://github.com/lvandeve/lodepng",
+  "file": "LodePNG.txt",
+  "about": "PNG"
+ },
+ {
+  "name": "dds-ktx",
+  "license": "BSD-2-Clause",
+  "source": "https://github.com/septag/dds-ktx",
+  "file": "dds-ktx.txt",
+  "about": "纹理格式"
+ },
+ {
+  "name": "nihstro",
+  "license": "BSD-3-Clause",
+  "source": "https://github.com/neobrain/nihstro",
+  "file": "nihstro.txt",
+  "about": "着色器工具"
+ },
+ {
+  "name": "glslang",
+  "license": "BSD-3-Clause 等",
+  "source": "https://github.com/KhronosGroup/glslang",
+  "file": "glslang.txt",
+  "about": "着色器编译"
+ },
+ {
+  "name": "SPIRV-Tools",
+  "license": "Apache-2.0",
+  "source": "https://github.com/KhronosGroup/SPIRV-Tools",
+  "file": "SPIRV-Tools.txt",
+  "about": "着色器工具"
+ },
+ {
+  "name": "SPIRV-Headers",
+  "license": "MIT（Khronos）",
+  "source": "https://github.com/KhronosGroup/SPIRV-Headers",
+  "file": "SPIRV-Headers.txt",
+  "about": "着色器头文件"
+ },
+ {
+  "name": "sirit",
+  "license": "BSD-3-Clause",
+  "source": "https://github.com/azahar-emu/sirit",
+  "file": "sirit.txt",
+  "about": "SPIR-V 生成"
+ },
+ {
+  "name": "Vulkan-Headers",
+  "license": "Apache-2.0 或 MIT",
+  "source": "https://github.com/KhronosGroup/Vulkan-Headers",
+  "file": "Vulkan-Headers.txt",
+  "about": "Vulkan 头文件"
+ },
+ {
+  "name": "Vulkan Memory Allocator",
+  "license": "MIT",
+  "source": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator",
+  "file": "VulkanMemoryAllocator.txt",
+  "about": "显存管理"
+ },
+ {
+  "name": "替代系统数据（字体、Mii 等）",
+  "license": "GPL-2.0；字体含 OFL-1.1 与 GPL-2.0-or-later",
+  "source": "https://github.com/B3n30/citra_system_archives",
+  "file": "system-archives.txt",
+  "about": "没有导入主机系统文件时使用"
+ },
+ {
+  "name": "Montserrat",
+  "license": "OFL-1.1",
+  "source": "https://github.com/JulietaUla/Montserrat",
+  "file": "Montserrat.txt",
+  "about": "替代系统字体"
+ }
+]

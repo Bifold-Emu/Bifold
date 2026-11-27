@@ -88,7 +88,7 @@ JIT 能把 3DS 的 ARM 代码翻译成本机代码执行，速度通常是解释
 - 要接受的代价：
   - 没有 JIT，靠解释器跑；
   - 不能内置任何游戏、BIOS 或密钥，只能让用户自己导入；
-  - App 必须按 GPL-2.0 开源；
+  - App 必须按 GPL 第 3 版开源；
   - 名字、图标、截图都不能用任天堂商标。
 - 风险：GPL 和 App Store 条款之间一直有争议（VLC 2011 年就因此被下架过），Azahar 的贡献者理论上可以要求下架。
 - 建议：上架前先和 Azahar 团队沟通。
@@ -272,7 +272,10 @@ xcrun lldb --batch -o "device select <设备ID>" -o "device process attach --pid
 
 ## 许可
 
-GPL-2.0-or-later，与 Azahar 相同（见 `LICENSE.txt`）。分发编译好的 App（包括 IPA）时，必须同时提供对应的完整源代码。
+**GNU GPL 第 3 版或更高版本**（GPL-3.0-or-later，见 `LICENSE.txt`）。分发编译好的 App（包括 IPA）时，必须同时提供对应的完整源代码。
+
+- 为什么是 GPLv3：Azahar 2126.2 里大部分文件是「GPLv2 or any later version」，但已有文件（例如 `src/core/core.cpp`）是「GPLv3 or any later version」，Azahar 现在整体也是 GPL-3.0；App 里还链接了 Apache-2.0 的 MoltenVK，它和 GPLv2 不兼容、和 GPLv3 兼容。所以整个 App 只能按 GPLv3 分发。本项目自己写的代码也以 GPL-3.0-or-later 发布。
+- App 里链接的第三方库及其许可证见 `THIRD_PARTY_NOTICES.md`，许可证全文在 `App/Licenses/`，App 内在「设置 › 关于 Bifold › 开源许可」。其中 SoundTouch、OpenAL Soft 是 LGPL，静态链接；因为整个 App 以 GPL 开源，用户可以取得全部源码重新编译和链接。
 
 - 源码仓库：<https://github.com/Bifold-Emu/Bifold>。仓库里只有本项目的代码和对 Azahar 及其子模块的补丁（`patches/`）；Azahar 源码由 `scripts/bootstrap.sh` 按固定版本下载，然后打上补丁。所以某个版本的 App 对应的源码，就是同一个提交的本仓库加上 bootstrap 里写明的 Azahar 版本。
 - 除了下面这几款开源免费的自制游戏，本项目不包含、也不会下载任何游戏、系统固件或密钥。
