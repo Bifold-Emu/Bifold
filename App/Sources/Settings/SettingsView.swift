@@ -10,6 +10,8 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     /// -uiDemo bundled: open the bundled-games page at launch (UI screenshots).
     @State private var demoBundled = UserDefaults.standard.string(forKey: "uiDemo") == "bundled"
+    /// -uiDemo licenses | licensedetail: open the open-source licenses page (or its Azahar entry).
+    @State private var demoLicenses = ["licenses", "licensedetail"].contains(UserDefaults.standard.string(forKey: "uiDemo") ?? "")
 
     var body: some View {
         List {
@@ -39,6 +41,14 @@ struct SettingsView: View {
         .navigationTitle("设置")
         .navigationBarTitleDisplayMode(isTab ? .large : .inline)
         .navigationDestination(isPresented: $demoBundled) { BundledGamesView() }
+        .navigationDestination(isPresented: $demoLicenses) {
+            if UserDefaults.standard.string(forKey: "uiDemo") == "licensedetail",
+               let azahar = LicenseCatalog.all.first(where: { $0.name == "Azahar" }) {
+                LicenseDetail(entry: azahar)
+            } else {
+                LicensesView()
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 if !isTab { Button("完成") { dismiss() } }
@@ -369,6 +379,31 @@ private enum LicenseCatalog {
     }
 }
 
+/// License files are hard-wrapped at ~70 columns, which wraps again (raggedly) on a phone. Joins
+/// the lines of each paragraph; blank lines and list items ("*", "-", "1.", "(a)") still start a
+/// new line.
+private func reflowLicense(_ text: String) -> String {
+    var out: [String] = []
+    var current = ""
+    func flush() { if !current.isEmpty { out.append(current); current = "" } }
+    for raw in text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n") {
+        let line = raw.trimmingCharacters(in: .whitespaces)
+        if line.isEmpty {
+            flush()
+            if let last = out.last, !last.isEmpty { out.append("") }
+            continue
+        }
+        // Underlines and separators ("=====", "/* ---") stay on their own line.
+        if line.range(of: #"^[=\-_*/\s]+$"#, options: .regularExpression) != nil {
+            flush(); out.append(line); continue
+        }
+        if line.range(of: #"^([-*•]|\(?[0-9a-zA-Z]{1,3}[.)])\s"#, options: .regularExpression) != nil { flush() }
+        current = current.isEmpty ? line : current + " " + line
+    }
+    flush()
+    return out.joined(separator: "\n")
+}
+
 private struct LicensesView: View {
     var body: some View {
         ThemedForm {
@@ -400,8 +435,8 @@ private struct LicenseDetail: View {
                 Text(entry.about)
             }
             Section("许可证全文") {
-                Text(LicenseCatalog.text(of: entry))
-                    .font(.system(size: 11, design: .monospaced))
+                Text(reflowLicense(LicenseCatalog.text(of: entry)))
+                    .font(.footnote)
                     .textSelection(.enabled)
             }
         }
@@ -467,8 +502,8 @@ private struct BundledGameDetail: View {
                 Section("素材与其他说明") { Text(notes).font(.footnote) }
             }
             Section("许可证全文") {
-                Text(BundledCatalog.licenseText(of: game))
-                    .font(.system(size: 11, design: .monospaced))
+                Text(reflowLicense(BundledCatalog.licenseText(of: game)))
+                    .font(.footnote)
                     .textSelection(.enabled)
             }
         }

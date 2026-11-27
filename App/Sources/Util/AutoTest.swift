@@ -110,6 +110,7 @@ enum AutoTest {
 ///   clean                 delete the screenshots in Documents/remote
 ///   wait ms
 ///   shot name             screenshot to Documents/remote/name.png
+///   uishot name           the app's own UI (key window) to Documents/remote/name.png
 ///   save N / load N       save state slot N (1…10) / load it
 ///   speed P               emulation speed in percent, 0 = normal (fast-forward)
 ///   burst name k ms       k screenshots name-1…k, ms apart
@@ -271,6 +272,20 @@ enum RemotePlay {
                     log("mp lobby=" + mp.lobbyRooms.map { "\($0.name)@\($0.address):\($0.port)" }.joined(separator: "; "))
                     for c in mp.chat.suffix(4) { log("mp chat \(c.nickname): \(c.text)") }
                 }
+            case "uishot":
+                // Picture of the app's UI as it is on screen (settings pages etc.), without a simulator.
+                let name = p.count > 1 ? p[1] : "ui"
+                let ok: Bool = DispatchQueue.main.sync {
+                    guard let window = UIApplication.shared.connectedScenes
+                        .compactMap({ $0 as? UIWindowScene }).flatMap(\.windows)
+                        .first(where: \.isKeyWindow) else { return false }
+                    let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                        window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                    }
+                    guard let png = image.pngData() else { return false }
+                    return (try? png.write(to: dir.appendingPathComponent("\(name).png"))) != nil
+                }
+                log("uishot \(name) \(ok ? "ok" : "failed")")
             case "clean":
                 // delete old screenshots in Documents/remote
                 let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []

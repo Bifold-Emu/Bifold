@@ -38,7 +38,7 @@ struct RootView: View {
             RemotePlay.startIfRequested()
             // -uiDemo settings|multiplayer: open a tab at launch (UI screenshots).
             switch UserDefaults.standard.string(forKey: "uiDemo") {
-            case "settings", "bundled": tab = .settings
+            case "settings", "bundled", "licenses", "licensedetail": tab = .settings
             case "multiplayer": tab = .multiplayer
             default: break
             }
