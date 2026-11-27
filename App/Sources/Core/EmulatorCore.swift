@@ -87,8 +87,31 @@ final class EmulatorCore: ObservableObject {
 
     // MARK: - Session
 
+    /// The console username games show (Yahtzee's player list, friend data…) follows the multiplayer
+    /// nickname, so players see the same name in Bifold's room and in the game. The 3DS keeps at
+    /// most 10 UTF-16 units.
+    nonisolated static func consoleName(for nickname: String) -> String {
+        var name = ""
+        for ch in nickname.trimmingCharacters(in: .whitespacesAndNewlines) {
+            guard name.utf16.count + String(ch).utf16.count <= 10 else { break }
+            name.append(ch)
+        }
+        return name
+    }
+
+    /// Writes the nickname into the emulated console's config savegame. Only while no game runs
+    /// (the core refuses otherwise); called before every boot and when the nickname changes.
+    func syncConsoleUsername() {
+        let name = Self.consoleName(for: AppSettings.shared.nickname)
+        guard !name.isEmpty, !az_is_running() else { return }
+        var current = ""
+        if let p = az_get_console_username() { current = String(cString: p); az_free(p) }
+        if current != name { az_set_console_username(name) }
+    }
+
     func start(_ game: Game) {
         guard emuThread == nil else { return }
+        syncConsoleUsername()
         reloadSettings()
         currentGame = game
         state = .loading(stage: 0, progress: 0)

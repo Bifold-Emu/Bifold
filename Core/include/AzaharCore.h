@@ -300,6 +300,8 @@ void az_set_keyboard_callback(AZKeyboardCallback cb, void* ctx);
 
 /// The emulated console nickname (also the default multiplayer nickname).
 char* az_get_console_username(void);
+/// Writes the console username (at most 10 UTF-16 units; longer names are cut). Only while no
+/// game is running.
 void az_set_console_username(const char* name);
 
 // ---------------------------------------------------------------------------------------------

@@ -70,6 +70,10 @@ enum AutoTest {
     /// Called once the session has started: logs perf every 2 s and takes the screenshot.
     @MainActor static func sessionStarted(core: EmulatorCore) {
         guard bootFile != nil else { return }
+        if let p = az_get_console_username() {
+            log("console username: \(String(cString: p)) (nickname \(AppSettings.shared.nickname))")
+            az_free(p)
+        }
         Task { @MainActor in
             let delay = shotDelay > 0 ? shotDelay : 8
             var waited = 0.0

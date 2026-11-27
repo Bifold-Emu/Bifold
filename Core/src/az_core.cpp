@@ -1374,8 +1374,20 @@ void az_set_console_username(const char* name) {
     if (system.IsPoweredOn()) {
         return; // only change the config savegame while no game is running
     }
+    // The 3DS keeps at most 10 UTF-16 units (CFG::SetUsername asserts on more): cut there, and
+    // never in the middle of a surrogate pair.
+    std::u16string username = Common::UTF8ToUTF16(name);
+    if (username.size() > 10) {
+        username.resize(10);
+        if (username.back() >= 0xD800 && username.back() <= 0xDBFF) {
+            username.pop_back();
+        }
+    }
+    if (username.empty()) {
+        return;
+    }
     auto cfg = std::make_shared<Service::CFG::Module>(system);
-    cfg->SetUsername(Common::UTF8ToUTF16(name));
+    cfg->SetUsername(username);
     cfg->UpdateConfigNANDSavegame();
 }
 

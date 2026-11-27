@@ -246,14 +246,9 @@ private struct SystemSettings: View {
                     Text("自动").tag(-1); Text("日本").tag(0); Text("北美").tag(1); Text("欧洲").tag(2)
                     Text("澳洲").tag(3); Text("中国").tag(4); Text("韩国").tag(5); Text("台湾").tag(6)
                 }
-                HStack {
-                    TextField("主机昵称", text: $username)
-                    Button("保存") {
-                        az_set_console_username(username)
-                        message = "已保存主机昵称"
-                    }
-                    .disabled(username.isEmpty || az_is_running())
-                }
+                LabeledContent("主机昵称", value: username)
+            } footer: {
+                Text("游戏里显示的名字。它跟随「设置 › 联机」里的昵称（3DS 最多 10 个字符，超出的部分不显示），每次启动游戏前同步。")
             }
             Section {
                 NavigationLink { KeysHelpView() } label: {
@@ -269,7 +264,10 @@ private struct SystemSettings: View {
             }
         }
         .tint(Theme.accent).themedList().navigationTitle("主机与系统文件")
-        .onAppear { if let p = az_get_console_username() { username = String(cString: p); az_free(p) } }
+        .onAppear {
+            core.syncConsoleUsername()
+            if let p = az_get_console_username() { username = String(cString: p); az_free(p) }
+        }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.data, .text], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
             let dest = core.userDirectory.appendingPathComponent("sysdata", isDirectory: true)
@@ -300,6 +298,8 @@ private struct MultiplayerSettings: View {
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                 }
                 Toggle("局域网自动发现", isOn: $s.lanDiscovery)
+            } footer: {
+                Text("这个昵称也是游戏里显示的主机名字（前 10 个字符）。游戏运行中修改的话，下次启动游戏时生效。")
             }
             Section {
                 TextField("http://lobby.example.com:5000", text: $s.lobbyURL)
@@ -313,6 +313,7 @@ private struct MultiplayerSettings: View {
             }
         }
         .tint(Theme.accent).themedList().navigationTitle("联机")
+        .onDisappear { EmulatorCore.shared.syncConsoleUsername() }
     }
 }
 
