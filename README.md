@@ -132,12 +132,13 @@ The Chinese README has the detailed log. In short:
 - On the iOS simulator: the full core builds; the library, test rendering, CIA import and room hosting with Bonjour work.
 - On two iPhone 14 Pro Max (iOS 26): Vulkan rendering at 120 Hz; the interpreter and the debugger-script JIT; automatic CIA import; a dynarmic crash fixed (stale return-stack buffer after a mid-run cache flush) and three save-state memory problems fixed.
 - With a real game (the developer's own dump of Pokémon Sun): many hours of play across several sessions, including about 3.5 hours in one process and a 1 h 47 min run without JIT at 3× fast-forward, with in-game saves, battles and dozens of save states, without crashes.
+- The self-hosted server: both Docker images (lobby and dedicated room) build from a fresh clone and run, and the room shows up in the lobby (2026-12-27, Docker on a Mac).
 - Multiplayer between two iPhones: LAN discovery, joining, chat, a full Pokémon Sun link battle (with and without keys), lobby rooms, and local wireless (UDS) homebrew play over Wi-Fi only (Yahtzee3DS rounds; HexIsoPath turns in both directions, with pixel-identical boards on both phones).
 
 **Not verified yet:**
 
 - Compatibility with more commercial games.
-- Building the Docker images; multiplayer across the internet (through NAT).
+- Multiplayer across the internet (through NAT).
 - Drag-and-drop through the Finder, iTunes or Files app UI (only simulated by writing files directly).
 - Real game updates and DLC (only tested with generated test CIAs).
 - The real StikDebug (only emulated with `scripts/jit/jitd.py`, which follows the same protocol).

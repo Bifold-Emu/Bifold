@@ -35,6 +35,7 @@
 - 不再内置 Azahar 的 AES 密钥（所有版本）。需要密钥的玩家可以从自己的 3DS 导出 aes_keys.txt 后导入；App 内有简略和详细两种说明（简体中文、繁体中文、日文、英文）。
 
 ### Fixed
+- 自建服务器：`docker compose up` 时房间和大厅同时启动，房间比大厅先就绪，只在启动时登记一次，结果没出现在大厅列表里。现在大厅加了健康检查，房间等大厅能响应后再启动。
 - 局域网房间列表里点加入时，如果房主的手机正插着数据线连 Mac，会去连 USB 网卡的 169.254.x.x 地址而失败（「连接不上房间」）。现在房主广播时把 Wi-Fi 地址排在前面，加入方也优先选可路由的地址。两台手机实测（房主插线）可以从列表直接加入。
 - 联机页的错误提示在下一次建房/加入成功后仍然显示；现在每次重新尝试时清掉。
 - 许可证改为 GPL-3.0-or-later：Azahar 2126.2 里已有 GPLv3-or-later 的文件，App 还链接了 Apache-2.0 的 MoltenVK（与 GPLv2 不兼容），所以整个 App 只能按 GPLv3 分发。新增 `THIRD_PARTY_NOTICES.md` 和 App 内「设置 › 关于 Bifold › 开源许可」，列出 App 里所有第三方组件（Azahar、MoltenVK、dynarmic、Boost、LibreSSL、SoundTouch、OpenAL Soft、FAAD2 等 35 项）及许可证全文。

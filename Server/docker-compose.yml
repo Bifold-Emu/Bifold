@@ -16,12 +16,21 @@ services:
       # LOBBY_USERS_FILE: /data/users.txt
     volumes:
       - lobby-data:/data
+    # The room registers with the lobby once, at start-up, so it must wait until the lobby answers.
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/lobby', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 3s
 
   room:
     build: ./room
     restart: unless-stopped
     init: true
-    depends_on: [lobby]
+    depends_on:
+      lobby:
+        condition: service_healthy
     ports:
       - "24872:24872/udp"
     environment:
