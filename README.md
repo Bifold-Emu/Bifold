@@ -1,283 +1,153 @@
-# Bifold：iOS 上的 3DS 模拟器（带联机）
+# Bifold: a 3DS emulator for iOS, with multiplayer
 
-基于 [Azahar](https://github.com/azahar-emu/azahar) 2126.2（Citra 的正式后继项目）的 iOS 应用。Azahar 负责模拟，本项目补上 iOS 需要的部分：
+**English** · [简体中文](README.zh-CN.md)
 
-- 原生 SwiftUI 界面
-- Vulkan→Metal 渲染（MoltenVK）
-- 多点触控虚拟手柄、实体手柄 / 键盘 / 陀螺仪
-- iOS 17–26 的 JIT 支持
-- 三种联机方式
+An iOS app built on [Azahar](https://github.com/azahar-emu/azahar) 2126.2, the official successor to Citra. Azahar does the emulation; Bifold adds what iOS needs:
 
-> “Bifold” 是占位名，`project.yml` 里改一处就能换。名字里刻意不用 “3DS”/“Nintendo”，因为商标问题会导致 App Store 审核不过。
+- a native SwiftUI interface
+- Vulkan → Metal rendering (MoltenVK)
+- a multi-touch virtual controller, plus game controllers, keyboards and the gyroscope
+- JIT support on iOS 17–26
+- three ways to play together
 
-## 功能
+> The app's interface is currently in **Simplified Chinese only**; menu names below are given in English with the Chinese label the app shows.
+>
+> The name deliberately avoids "3DS" and "Nintendo", which are Nintendo trademarks.
+
+## Features
 
 | | |
 |---|---|
-| 游戏格式 | `.3ds/.cci`、`.cxi`、`.3dsx`、`.elf`、`.app`、`.cia`（安装到虚拟 SD 卡），以及 Azahar 的压缩格式 `.zcci/.zcxi/.z3dsx/.zcia`。游戏必须是**解密**的，Azahar 不再支持加密游戏。 |
-| 画面 | Vulkan（MoltenVK）、1×–6× 内部分辨率、异步着色器编译、磁盘着色器缓存、纹理滤镜、竖屏/横屏多种双屏布局、交换上下屏 |
-| 操作 | 多点触控虚拟按键（可在 A/B/X/Y 之间滑动、模拟摇杆、触感反馈）、触摸下屏、MFi/Xbox/PS/Switch 手柄、蓝牙键盘、陀螺仪体感 |
-| 其他 | 即时存档 10 个位置、快进、截图、软件键盘小程序、游戏图标和标题读取、在“文件” App 里可见的数据目录 |
-| **联机** | ① 兼容 Azahar 房间：可以和电脑、安卓上的 Azahar 玩家进同一个房间；② 同一 Wi-Fi 自动发现（Bonjour）；③ 自建服务器：大厅 + 专用房间，Docker 一键部署 |
-| JIT | 侧载版运行时自动检测；iOS 26 的 TXM 设备（A15 及更新）走 StikDebug 通用脚本的双映射内存；没有 JIT 时自动退回解释器 |
+| Game formats | `.3ds/.cci`, `.cxi`, `.3dsx`, `.elf`, `.app`, `.cia` (installed to the virtual SD card), and Azahar's compressed `.zcci/.zcxi/.z3dsx/.zcia`. Games must be **decrypted**: Azahar no longer runs encrypted games. |
+| Graphics | Vulkan (MoltenVK), 1×–6× internal resolution, async shader compilation, disk shader cache, texture filters, several portrait and landscape dual-screen layouts, screen swap |
+| Controls | Multi-touch virtual buttons (slide between A/B/X/Y, analog stick, haptics), touch on the bottom screen, MFi/Xbox/PlayStation/Switch controllers, Bluetooth keyboards, gyroscope motion |
+| Other | 10 save-state slots, fast-forward, screenshots, the software keyboard applet, game icons and titles, a data folder visible in the Files app |
+| **Multiplayer** | ① Joins Azahar rooms, so you can play with Azahar on PC and Android; ② automatic discovery on the same Wi-Fi (Bonjour); ③ your own server: lobby plus dedicated rooms, one-command Docker deployment |
+| JIT | Detected at run time in the sideload build; on iOS 26 TXM devices (A15 and newer) it uses the dual-mapped memory of StikDebug's universal script; falls back to the interpreter when JIT is not available |
+| Included games | Six free, open-source homebrew games (2048, Anarch, Craftus Reloaded, HexIsoPath, StarCruiser7, Yahtzee3DS; about 2.5 MB in total), playable right after installing |
 
-## 目录结构
+## Download and install
 
-```
-Core/        C++ 前端层（AzaharCore C API）：会话、输入、配置、联机、JIT 检测 + 主机测试
-  include/AzaharCore.h   Swift 直接 import 的 C 接口
-App/         SwiftUI 应用（游戏库、游戏界面、虚拟手柄、联机、设置）
-patches/     对 Azahar / dynarmic / oaknut 的 iOS 补丁
-scripts/     bootstrap.sh、build-core-ios.sh、run-host-tests.sh
-Server/      自建大厅（Python）+ 专用房间（azahar-room）+ docker-compose
-project.yml  XcodeGen 工程描述
-```
+[Releases](https://github.com/Bifold-Emu/Bifold/releases) has an **unsigned** IPA (the sideload build, with JIT support). iOS will not install an unsigned app: sign it with your own Apple ID or certificate, for example with [SideStore](https://sidestore.io), [AltStore](https://altstore.io) or Sideloadly, or build it yourself on a Mac (see [Building](#building-needs-a-mac)). Apps signed with a free Apple ID have to be re-signed every 7 days.
 
-## 编译（需要一台 Mac）
+- The minimum system version is iOS 16, but it has only been tested on iOS 26 (iPhone 14 Pro Max). For 3D games, an A15 or newer device is recommended.
+- Every release has a tag of the same name in this repository, and its IPA is built from that tag's source.
+- This project does not provide any games, system files or keys. Import games you legally own (see [Importing games](#importing-games)).
 
-需要 Xcode 16+，以及 `brew install cmake ninja xcodegen`。
+### JIT
+
+JIT translates the 3DS's ARM code into native code, usually several times faster than the interpreter.
+
+| How it is installed | JIT | Notes |
+|---|---|---|
+| Xcode / SideStore / AltStore (development certificate) | ✅ | Enable it with [StikDebug](https://github.com/StephenDev0/StikDebug): in Settings, tap 用 StikDebug 开启 JIT (Enable JIT with StikDebug); the app opens StikDebug with `script-name=universal.js`. iOS 17.4–18 uses the classic mode; iOS 26 on A15 and newer needs the universal script. StikDebug has been reported unstable on iOS 26.4. |
+| TrollStore | ✅ | Only on older iOS versions that TrollStore supports. Choose the classic JIT mode. |
+| **Enterprise certificate** | ❌ | Enterprise profiles lack `get-task-allow`, so no debugger can attach and only the interpreter runs. Apple's enterprise agreement also forbids public distribution. |
+| App Store | ❌ | The App Store does not allow JIT; the `appstore` build compiles it out. |
+
+**Is it playable without JIT?** Yes, even 3D games such as Pokémon Sun:
+
+- Settings › Performance › CPU clock (设置 › 性能 › CPU 频率) defaults to Auto: 50% without JIT, 100% with JIT.
+- Measured on an iPhone 14 Pro Max (Pokémon Sun, no JIT, default settings, phone already warm): 18 minutes of walking the overworld averaged 96–106% per minute (100% overall), and a full battle ran at 99–107%, about 30 fps.
+- Why 50%: Azahar counts one clock cycle per instruction, so at 100% games get more compute than on real hardware. At 25% the game's loading threads starve and the opening camera cuts freeze for 1–8 seconds; at 50% they don't.
+- 100% also runs at full speed now (100.7% over 18 minutes), at the cost of more heat and battery.
+- The interpreter got much faster in October 2026: translated code is no longer thrown away on every switch between emulated cores (about 1.6×); VFP floating point runs on the phone's hardware FPU and is decoded at translation time (about 1.4×); tail-call dispatch, block linking, specialized handlers for the most common instruction forms and return-address prediction added roughly another 25–30%.
+
+**Could it go on the App Store?** Apple has allowed emulators since 2024 (guideline 4.7), but an App Store build has no JIT, may not bundle games, BIOS or keys, and must be GPLv3 open source like the rest of the app. GPL and the App Store terms have a long history of conflict, and Azahar's contributors could in theory ask for a takedown. Talk to the Azahar team first.
+
+## Importing games
+
+The app's folder shows up in three places:
+
+- **On the iPhone:** Files › On My iPhone › Bifold.
+- **Mac:** connect the phone, then Finder sidebar › the phone › Files tab › Bifold.
+- **Windows:** iTunes or the Apple Devices app › File Sharing › Bifold.
+
+Drop files in. When the app opens or comes back to the foreground it handles them:
+
+| What you drop in | What happens |
+|---|---|
+| Cartridge and program files (`.3ds`, `.cci`, `.cxi`, `.3dsx`, …) in the top folder | Moved into `Games`; they appear in the library |
+| `.cia` / `.zcia`, in the top folder or anywhere under `Games` | Installed to the emulated SD card. On success the file moves to `Games/已安装的 CIA` (installed CIAs; Settings can delete it instead); on failure it moves to `Games/安装失败` (failed) with the reason |
+
+You can also tap **+** in the library, or use "Open with Bifold" from another app. Files still being copied (changed in the last 3 seconds) wait for the next scan, and nothing is installed while a game is running.
+
+**Updates and DLC:** install their `.cia` files, in any order. Updates (`0004000E…`) are applied automatically when the base game starts, whether the base game is an installed CIA or a cartridge file; DLC (`0004008C…`) is read by the game while it runs. The library shows the base game with "Update v1.2.0 · DLC" under its icon.
+
+**Encrypted CIAs cannot be installed.** Azahar only accepts decrypted content and Bifold says so. Bifold has no built-in keys, and imported keys cannot be used to install encrypted CIAs either. Dump decrypted CIAs from your own 3DS (for example with GodMode9).
+
+## Multiplayer
+
+Multiplayer emulates the 3DS's **local wireless** (for example Pokémon trading and battles, or Monster Hunter's gathering hall). Everyone runs the same game and version and chooses local/nearby play in the game.
+
+1. **Same Wi-Fi** (simplest): one player creates a room under Multiplayer › Create room (联机 › 创建房间); the others tap it in the LAN (局域网) tab. A host's personal hotspot works too.
+2. **Direct:** enter the host's IP and port (24872 by default). Over the internet the host's router must forward the UDP port to their phone; option 3 is easier.
+3. **Your own server:** on a VPS, `cd Server && docker compose up -d --build`, then set the lobby address `http://your-server:5000` in Settings. The public lobby lists every public room, including rooms opened by Azahar on PC and Android. See [Server/README.md](Server/README.md) (in Chinese).
+
+The protocol is Azahar's `network_version 4`, compatible with Azahar desktop and Android builds of the same protocol version.
+
+## System files and keys
+
+Some games need system files dumped from **your own** 3DS (`aes_keys.txt`, shared fonts, system archives and so on). Import them in Settings › Console & system files (设置 › 主机与系统文件), or put them in `Bifold/Azahar/sysdata/` with the Files app. This project neither provides nor downloads any system files or games.
+
+No build of Bifold includes Azahar's built-in AES keys (`ENABLE_BUILTIN_KEYBLOB=OFF`). Decrypted games don't need keys. Keys are needed for local play with devices that have keys (such as Azahar on PC), amiibo, download play, Mii QR codes and some games' network features. You can dump `aes_keys.txt` from your own 3DS with GodMode9's DumpKeys script and import it; the app explains how in Simplified Chinese, Traditional Chinese, Japanese and English. Two Bifold installs without keys can play together: a full Pokémon Sun link battle between two keyless iPhones completed.
+
+## Building (needs a Mac)
+
+Requires Xcode 16+ and `brew install cmake ninja xcodegen`.
 
 ```bash
-./scripts/bootstrap.sh                          # 拉 Azahar 2126.2 + 子模块（约 1.5 GB），打补丁
-./scripts/build-core-ios.sh                     # 真机：build/ios-sideload/lib/libAzaharCore.a + MoltenVK
-./scripts/build-core-ios.sh --sdk simulator     # 模拟器：build/ios-sim-sideload/…（Apple 芯片 Mac）
-xcodegen generate                               # 生成 Bifold.xcodeproj
+./scripts/bootstrap.sh                          # fetch Azahar 2126.2 + submodules (~1.5 GB) and apply the patches
+./scripts/build-core-ios.sh                     # device: build/ios-sideload/lib/libAzaharCore.a + MoltenVK
+./scripts/build-core-ios.sh --sdk simulator     # simulator: build/ios-sim-sideload/… (Apple silicon Macs)
+xcodegen generate                               # creates Bifold.xcodeproj
 open Bifold.xcodeproj
 ```
 
-**真机：** 在 Xcode 里选你的 Team，把 Bundle ID 改成自己的，然后运行。
+**Device:** choose your Team in Xcode, change the bundle ID to your own, and run.
 
-**模拟器：** 选任意 iPhone 模拟器直接运行（只支持 arm64 模拟器，也就是 Apple 芯片的 Mac）。模拟器版用**软件渲染器**，不用 Vulkan，原因是：
+**Simulator:** run on any iPhone simulator (arm64 only, so Apple silicon Macs). The simulator build uses the **software renderer**, because the simulator's Metal driver lacks the texel buffers MoltenVK needs and creating the Vulkan renderer crashes in `MTLSimDriver`. It is good for UI and multiplayer work, not for 3D games. `Core/tests/elf/paint.elf` draws color bars; put it in Bifold › Games to see output. `scripts/tools/mkcia.py` packs such test programs into unencrypted test CIAs (base, update, DLC) for testing installation.
 
-- iOS 模拟器的 Metal 驱动不支持 MoltenVK 用到的纹理缓冲；
-- 一创建 Vulkan 渲染器，进程就会在 `MTLSimDriver` 里崩溃。
+For an App Store build, run `./scripts/build-core-ios.sh --flavor appstore` and archive the `Bifold-AppStore` scheme.
 
-模拟器版只适合调界面、调联机，跑不动 3D 游戏。`Core/tests/elf/paint.elf` 是一个会画彩条的测试程序，放进 Bifold › Games 就能在模拟器里看到画面。`scripts/tools/mkcia.py` 能把这类测试程序打包成未加密的测试 CIA（本体、更新、DLC），用来测安装流程。
+### Layout
 
-要做 App Store 版，先 `./scripts/build-core-ios.sh --flavor appstore`，再用 `Bifold-AppStore` scheme 归档。
-
-## 安装与 JIT
-
-JIT 能把 3DS 的 ARM 代码翻译成本机代码执行，速度通常是解释器的好几倍。大部分 3D 游戏离开 JIT 难以全速运行。
-
-| 安装方式 | JIT | 说明 |
-|---|---|---|
-| Xcode 直接装 / SideStore / AltStore（开发证书） | ✅ | 用 [StikDebug](https://github.com/StephenDev0/StikDebug) 开启：在设置里点“用 StikDebug 开启 JIT”，App 会带上 `script-name=universal.js` 跳过去。iOS 17.4–18 走传统模式；iOS 26 + A15 及更新的设备必须用通用脚本。iOS 26.4 上 StikDebug 有过不稳定的报告。 |
-| TrollStore | ✅ | 仅限支持 TrollStore 的旧系统。JIT 模式选“传统”。 |
-| **企业证书** | ❌ | 企业描述文件不带 `get-task-allow`，调试器挂不上去，只能用解释器。而且苹果的企业开发者协议只允许分发给本公司员工，公开分发会被吊销证书，吊销后所有已安装的副本都打不开。自己或公司内部用可以。 |
-| App Store | ❌ | App Store 不允许 JIT。`appstore` 版本在编译时就关掉了 JIT。 |
-
-**没有 JIT 时能玩吗？** 可以玩宝可梦这类 3D 游戏：
-
-- 设置 › 性能 › CPU 频率默认是「自动」：没有 JIT 时用 50%，有 JIT 时用 100%。
-- 实测（iPhone 14 Pro Max、宝可梦 太阳、不开 JIT、全部默认设置、手机发热状态「严重」）：大地图连续走 18 分钟，每分钟平均 96–106%（整体 100%），读档后没有超过 0.1 秒的卡顿；和哈乌对战一整场，速度 99–107%、约 30 帧。
-- 为什么是 50%：Azahar 按每条指令 1 个时钟周期计算，100% 时游戏能用的算力比真机多。降到 25% 会饿到游戏的加载线程，开场切换镜头时画面会冻结 1–8 秒；50% 时没有这个问题。
-- 手动设成 100% 现在也能全速：同样条件下大地图连续 18 分钟整体 100.7%，每分钟平均都在 94% 以上；代价是手机更热、更费电。
-- 加速（快进）在没有 JIT 时也有用了：大地图大约能到 1.35 倍。
-- 解释器 2026-10-23 的两处提速：
-  - 原来每次在模拟的 CPU 核心之间切换都会清空已翻译的代码，同一批代码被反复解码（解码占了 27.5% 的时间）。改掉后快约 1.6 倍。
-  - VFP 浮点指令原来逐位软件模拟（占解释器约 30% 的时间），现在直接用手机的硬件浮点单元执行，并在翻译代码时就解码好，大地图再快约 1.4 倍（硬件浮点约 1.35 倍，预先解码再快 5–10%）。
-  - 指令分派改成尾调用结构（每种指令一个函数，直接跳到下一条），再快约 5%。
-- 2026-10-23 晚：直接跳转（B/BL）链接到目标代码块，不再每次查缓存，片头 4× 快进再快约 8–9%（备用机大地图约 9.5%）。
-- 2026-10-24：最常见的 12 种指令形式（ADD/SUB/CMP 立即数和寄存器、MOV 立即数、LDR/STR/LDRB/STRB 立即数偏移、LDR 字面量）用专门的处理函数，大地图再快约 8–10%。
-- 2026-10-24 凌晨：再加 11 种专用形式（寄存器移位、AND/ORR/RSB 立即数、寄存器偏移读写），页表指针直接放进 CPU 状态，条件判断少几步，新旧安装包交替三轮快约 3.4%。
-
-**能上架 App Store 吗？** 可以：
-
-- 苹果从 2024 年起允许模拟器上架（审核指南 4.7），基于 Azahar 核心的 Manic EMU 就在 App Store 上。
-- 要接受的代价：
-  - 没有 JIT，靠解释器跑；
-  - 不能内置任何游戏、BIOS 或密钥，只能让用户自己导入；
-  - App 必须按 GPL 第 3 版开源；
-  - 名字、图标、截图都不能用任天堂商标。
-- 风险：GPL 和 App Store 条款之间一直有争议（VLC 2011 年就因此被下架过），Azahar 的贡献者理论上可以要求下架。
-- 建议：上架前先和 Azahar 团队沟通。
-
-## 导入游戏
-
-App 的文件夹在三个地方都能看到：
-
-- **iPhone 上**：「文件」App › 我的 iPhone › Bifold。
-- **Mac**：用数据线连上手机，在 Finder 侧边栏点手机 › 「文件」标签 › Bifold。
-- **Windows**：iTunes 或「Apple 设备」App › 文件共享 › Bifold。
-
-把文件拖进去就行，App 打开或回到前台时会自动处理：
-
-| 放进去的文件 | App 怎么处理 |
-|---|---|
-| `.3ds` `.cci` `.cxi` `.3dsx` 等卡带/程序文件，放在根目录 | 移进 `Games`，直接出现在游戏库 |
-| `.cia` / `.zcia`，放在根目录或 `Games` 里任何位置 | 安装到模拟的 SD 卡。成功后原文件移到 `Games/已安装的 CIA`（设置里可以改成装完直接删除，省空间）；失败移到 `Games/安装失败`，并提示原因 |
-
-也可以在游戏库右上角点 **+**，或者在其他 App 里对文件选"用 Bifold 打开"。
-
-还有几条规则：
-
-- 刚拷进来、还在写入的文件（3 秒内改过）会等下一轮扫描再处理。
-- 游戏运行时不安装，等退出游戏后再装。
-
-**更新（补丁）和 DLC**：直接安装对应的 `.cia` 就行，安装顺序不限。
-
-- **更新**（Title ID 以 `0004000E` 开头）：启动游戏本体时，Azahar 会自动用已安装的更新替换本体的程序和数据。本体是安装的 CIA，还是导入的 `.3ds/.cci` 卡带文件，都一样。
-- **DLC**（`0004008C` 开头）：游戏运行时自己读取。
-- 游戏库里只显示游戏本体，图标下方会标出"更新 v1.2.0 · DLC"。
-
-**加密的 CIA 装不了**：Azahar 安装 CIA 时只接受解密过的内容，加密的会提示"CIA 已加密，需要先解密"。
-- Bifold 不内置密钥；即使导入了自己主机的密钥，也不能用来安装加密 CIA。
-- 请用自己的 3DS（例如 GodMode9）导出解密的 CIA。
-
-## 联机怎么用
-
-联机模拟的是 3DS 的**本地无线**通信（例如宝可梦的交换和对战、怪物猎人的集会所）。所有人要运行同一款游戏、同一个版本，在游戏里选“本地通信/近距离联机”。
-
-1. **同一 Wi-Fi**（最简单）：一个人在“联机 › 创建房间”，其他人在“局域网”标签里直接点它。也可以连房主手机的个人热点。
-2. **直连**：输入房主的 IP 和端口（默认 24872）。外网直连需要房主的路由器把 UDP 端口转发到他的手机，建议改用第 3 种。
-3. **自建服务器**：在 VPS 上 `cd Server && docker compose up -d --build`，然后在设置里填大厅地址 `http://服务器:5000`。“公共大厅”里会列出所有公开房间，包括电脑和安卓上的 Azahar 开的房间。详见 [Server/README.md](Server/README.md)。
-
-联机协议是 Azahar 的 `network_version 4`，可以和同协议版本的 Azahar 桌面版/安卓版互通。
-
-## 系统文件
-
-部分游戏需要从**你自己的** 3DS 导出的系统文件（`aes_keys.txt`、共享字体、系统存档等）。在「设置 › 主机与系统文件 › 导入系统文件或密钥」导入，或者用“文件” App 放进 `Bifold/Azahar/sysdata/`。这个项目不提供、也不会下载任何系统文件或游戏。
-
-**密钥**：Bifold 的所有版本都不内置 Azahar 的 AES 密钥（`ENABLE_BUILTIN_KEYBLOB=OFF`）。已解密的游戏不需要密钥。需要密钥的场景：和带密钥的设备（如电脑版 Azahar）本地联机、amiibo、下载游玩、Mii 二维码、部分游戏的网络功能。玩家可以从自己的 3DS 用 GodMode9 的 DumpKeys 脚本导出 `aes_keys.txt`，再在「设置 › 主机与系统文件」导入。App 里有简略和详细两种说明（简体中文、繁体中文、日文、英文）。两台都没有密钥的 Bifold 之间可以联机：两台 iPhone 都关掉内置密钥后，宝可梦太阳的快速通讯对战完整打完一场。
-
-## 验证情况（请先读这一节）
-
-**在 Linux 上实际跑过的：**
-
-- `Core/` 的 C++ 前端层针对真实的 Azahar 2126.2 源码编译通过，链接了完整的模拟核心。
-- `scripts/run-host-tests.sh` 的 26 项集成测试全部通过：
-  - 读游戏信息；
-  - 启动 ARM 测试程序：JIT 和解释器两种模式都稳定在 60 FPS；
-  - 按键和摇杆输入能传到模拟的 HID；
-  - 软件渲染器输出的画面（导出成图片核对过彩条），以及软件渲染下的截图；
-  - 安装 CIA：
-    - 本体装好后能出现在游戏库并启动（红色画面）；
-    - 装上更新后，启动同一个本体，跑的是更新的代码（绿色画面）；
-    - DLC 被识别为附加内容，不会当成游戏；
-    - 本体是未安装的 `.cxi` 时，更新同样生效；
-    - 加密的 CIA 被正确拒绝。
-  - 即时存档后连续读档 3 次：模拟进程数保持为 1（不泄漏），存档里不含绝对路径；
-  - 加入官方 `azahar-room` 专用房间，并互相收发聊天；
-  - 在设备上开房、另一个客户端加入；
-  - 我们的客户端和官方 `azahar-room` 都向自建大厅注册，并出现在房间列表里。
-- 房间容器的 `entrypoint.sh`：带上 `LOBBY_PUBLIC_ADDRESS` 后，房间以公网地址注册到了大厅。
-
-**在 Mac（Xcode + iOS 26 模拟器）上实际跑过的：**
-
-- `bootstrap.sh` 和三个补丁都能干净地应用；整个 Azahar 核心在 iOS 模拟器 SDK 下编译通过。
-- Swift 代码编译通过；App 能启动，游戏库能列出 `Games` 文件夹里的程序。
-- 测试程序能渲染画面：
-  - 竖屏：上下屏都在灵动岛下方，虚拟按键在下面；
-  - 横屏：左右并排，虚拟按键叠在画面上；
-  - 模拟速度 99–100%。
-- 导入 CIA（模拟器）：
-  - 把本体放在文件夹根目录、更新放在 `Games` 后打开 App：两者自动装上，原文件移进 `Games/已安装的 CIA`；启动本体后画面是更新的代码（绿色）。
-  - App 开着时拖进 DLC：几秒内自动装上，底部横幅提示"已安装 DLC"，图标下显示"更新 v1.1.0 · DLC"。
-  - 坏文件：移到 `Games/安装失败`，并提示原因。
-- 联机：在 App 里创建房间后，
-  - Mac 上看到 App 在监听 UDP 24872；
-  - `dns-sd` 能发现 Bonjour 服务 `_azahar3ds._udp`，TXT 记录里有房间名、游戏名、人数、IP 和端口；
-  - 关闭房间后端口释放。
-
-**在真机（iPhone 14 Pro Max，iOS 26.7.1，免费开发者账号签名）上实际跑过的：**
-
-- 真机版核心和 App 编译、签名、安装都成功。
-- **Vulkan（MoltenVK）渲染正常**：
-  - 测试程序的上下屏画面正确，截图核对过；
-  - 屏幕刷新率 120 Hz。
-- **不开 JIT（解释器）**：测试程序速度 98–108%。
-- **iOS 26 调试器脚本 JIT**：
-  - 用 `scripts/jit/jitd.py` 模拟 StikDebug universal.js；
-  - App 识别为"调试器脚本模式"，申请到 128 MB 的 RX 区；
-  - JIT 下测试程序画面正确，速度约 100%；
-  - 调试器断开后继续运行。
-- **修复了一个只有真机能测出的崩溃**：
-  - 场景：调试器挂上又立刻断开（StikDebug 普通"开启 JIT"就是这样）。
-  - 旧版：在 A15 及更新的 iOS 26 设备上，旧版误判为"传统 JIT 可用"，一运行就 `SIGBUS`。
-  - 现在：先实测页面能不能变成可执行，不能就用解释器。
-
-**在备用机（iPhone 14 Pro Max，iOS 26.6.2）上实际跑过的：**
-
-- 导入 CIA：用 `devicectl` 把文件写进 App 文件夹，模拟 Finder 拷贝。
-  - 本体放根目录、更新放 `Games`：两者自动安装，原文件移到 `Games/已安装的 CIA`。
-  - 启动本体：Vulkan 截图整屏是更新程序的绿色，速度约 100%。
-  - App 开着时放入 DLC：自动安装，游戏库显示"更新 v1.1.0 · DLC"。
-  - 坏文件：被移到 `Games/安装失败`。
-- JIT：
-  - 调试器挂上即断开：正确退回解释器，不崩溃。
-  - 调试器脚本模式：JIT 正常，速度约 100%。
-
-**用真实游戏实测（自己的《精灵宝可梦 太阳》CIA，备用机，2026-10-21）：**
-
-- 导入：
-  - 本体 CIA（3.2 GB，已解密）放进 App 文件夹后自动安装，约 11 秒，游戏库显示中文名和图标。
-  - 1.2 升级包的 NCCH 内容是加密的，Azahar 拒绝安装；App 提示"内容已加密"，并把它移到 `安装失败`。
-- 游玩（用 Debug 版的远程操作通道按键和触屏，JIT 为调试器脚本模式）：
-  - 选简体中文、选外形、用下屏触摸键盘起名，玩到开场动画和主角家里的剧情。
-  - Vulkan 画面、3D 场景、中文字体都正确。
-  - 全程约 100% 速度、30 fps（这款游戏本身的帧率）。
-  - 不开 JIT 时，开头画面也能跑到 100%。
-- 实测发现并修复：
-  - 游戏被系统界面短暂盖住后会保持暂停，画面上却没有任何提示。现在回到 App 时会自动弹出暂停菜单。
-  - 调试器断开后，JIT 状态误报为"未启用"。现在游戏运行期间显示本局实际使用的模式。
-  - 安装加密内容时提示的是"已取消"。现在会先检查，提示"内容已加密"。
-  - 更新版本号按原始数字显示（如 v2112），不再错误换算。
-  - **JIT 崩溃（游玩约 1 小时后，吊桥剧情结束时）**：模拟的 CPU 跳到地址 0，弹出"模拟器出错"。
-    - 原因：dynarmic ARM64 后端的潜在 bug。编译缓存在运行中途写满、被整体清空时，栈上 8 格"返回地址缓存"（RSB）没有跟着清，函数返回时跳进了已被覆盖的代码。原版每核 128 MB 缓存几乎不会满；iOS 上为省内存设成 16 MB，就会被大游戏触发。
-    - 修复（`patches/dynarmic`）：调度器发现编译期间发生过整体清空，就把 RSB 全部重置为"回调度器"。
-    - 验证：同一版本把缓存缩到 2 MB，让清空每隔几秒就发生一次。关掉修复，46 秒就崩溃，出现 1161 次异常；打开修复，连续跑 14 分钟（加载了 11 个代码模块）没有任何异常。
-    - 测试开关（仅 Debug）：启动参数 `-jitCacheMB 2`、`-noRsbReset YES`。
-  - **快进最高只有 100%**：MoltenVK 只有 FIFO 呈现模式，取下一帧画布时会卡住提交线程，连带模拟线程等待。快进时现在只呈现最新一帧（最多约 30 次/秒），其余帧直接丢弃。实测太阳开场快进到约 400%。
-  - **玩到第 3 次左右即时存档时，App 被 iOS 因内存超限（3 GB）强制关闭**。用每批命令后的内存读数（`phys_footprint`）和大块内存的分配调用栈定位到三处问题：
-    - 读档泄漏整个旧游戏进程（约 60 MB/次）：读档时如果有线程正停在服务调用里（游戏常在读文件），线程、请求上下文和进程互相持有引用，旧内核销毁后它们一直留在内存里。修复：内核析构时先断开线程上的这些引用。
-    - 存档泄漏整个纹理缓存（约 15 MB/次）：`RasterizerCache::ClearAll` 只清了索引，表面对象没有释放。修复：先注销所有表面，再回收。
-    - 存档瞬间多占约 1.4 GB：整份状态（含 256 MB 模拟内存）先序列化进内存流，再复制一份去压缩。修复：边序列化边用 zstd 流式压缩写入临时文件，完成后再改名；读档也改成边解压边读。旧存档照样能读。
-    - 修复后：连续 8 次存档加读档，内存稳定在约 1.37 GB，存档时不再有尖峰；主机测试新增"存档 + 3 次读档"用例。
-    - 另外，截图时每次新建再销毁的渲染目标在 MoltenVK 上会残留（约 2.8 MB/张），现在改为复用。
-- 第二次游玩（修复后，英文版存档）：走出家门 → 1 号道路 → 利利小镇 → 遗迹之路 → 吊桥救小星云 → 从哈拉那里领到木木枭 → 和哈乌对战并获胜。对战时上下两块屏幕都有画面（下屏是触摸菜单）。全程 JIT、约 100% 速度，即时存档 / 读档用了几十次，没有再崩溃。
-- 继续游玩（2026-10-22）：训练家学校（打赢 4 名学生和 Emily 老师）→ 豪诺市（观光局领到宝可梦图鉴相机并拍照、宝可梦中心回复、找到哈乌、码头击败骷髅队手下）。用到了游戏内存档、宝可梦中心、相机模式（R 键和触屏）、战斗失败后被送回宝可梦中心等流程，都正常。
-  - **游戏内存档报「模拟器出错」**：即时存档里记着 App 数据目录的绝对路径，而 iOS 每次重装或更新 App 都会换这个路径。读了旧的即时存档后，游戏再写自己的存档就失败（`0xC8A04554`）。修复：读档时把旧路径换成当前 App 的路径；即时存档本身改为只存相对路径。修复后游戏内存档正常。
-  - 同一个 App 进程连续运行约 3.5 小时：期间几十次即时存读档、多场战斗，最后 75 分钟是 soak（每分钟随机走动、按键并记录状态）。soak 期间速度 95–101%、约 30 fps，内存 1604 → 1612 MB，无崩溃、无卡死。
-- 联机实测（两台 iPhone，同一 Wi-Fi，2026-10-22）：
-  - 局域网自动发现房间、加入、双向聊天；
-  - 宝可梦太阳的「快速通讯」：两台同时按住下屏配对，打完一整场 Lv.50 单打并保存对战录像。带内置密钥和不带密钥各测了一次；
-  - 自建大厅：一台开公开房间并登记到 Mac 上的大厅，另一台从大厅列表加入并聊天。跨公网（经过 NAT）的联机还没测。
-  - 修复：读即时存档后 3DS 时钟快了「存档里累计运行的时长」（宝可梦里白天变夜晚）；往 App 文件夹拷 3 GB 的 CIA 时没拷完就开始安装；自己发的聊天消息在自己屏幕上不显示。
-  - **暂停菜单开着、游戏却在跑**：菜单显示时，游戏如果被别的途径恢复运行（实测是调试用的远程命令），菜单不会关。现在游戏恢复运行时自动关闭暂停菜单。切到后台再回来：游戏保持暂停并弹出菜单，已实测。
-
-**还没验证的：**
-
-- 更多商业游戏的兼容性；连续数小时以上不重启的游玩（目前最长是同一进程连续约 3.5 小时）。测试程序太简单，看不出 JIT 和解释器的速度差别。
-- 两台设备之间实际联机、Docker 镜像构建。（下屏触摸已在太阳里实测：起名键盘、对战菜单。）
-- 用 Finder / iTunes / 「文件」App 的界面实际拖放文件：只用 devicectl（真机）和直接写文件（模拟器）模拟过（「文件」App 里能看到 Bifold 文件夹，已在手机上确认）。
-- 真实游戏的更新和 DLC CIA：手头的太阳 1.2 升级包是加密的，只用自己生成的测试 CIA 验证过。
-- 真正的 StikDebug：只用 `jitd.py` 按同样的协议模拟过。
-
-### 不用 StikDebug、在 Mac 上给真机开 JIT（开发用）
-
-`scripts/jit/jitd.py` 是一个 lldb 脚本，按 StikDebug universal.js 的协议处理 `brk #0xf00d`。
-
-```bash
-xcrun devicectl device process launch --device <设备ID> --start-stopped <bundle id> -- -jitArenaMB 128
-xcrun lldb --batch -o "device select <设备ID>" -o "device process attach --pid <pid>" \
-  -o "command script import scripts/jit/jitd.py" -o "jitserve 400 /tmp/jitd.log"
+```
+Core/        C++ frontend layer (AzaharCore C API): session, input, config, multiplayer, JIT detection, host tests
+  include/AzaharCore.h   the C interface Swift imports directly
+App/         SwiftUI app (library, game screen, virtual controller, multiplayer, settings)
+patches/     iOS patches for Azahar, dynarmic and oaknut
+scripts/     bootstrap.sh, build-core-ios.sh, run-host-tests.sh
+Server/      self-hosted lobby (Python) + dedicated room (azahar-room) + docker-compose
+project.yml  XcodeGen project spec
 ```
 
-它比 StikDebug 慢得多：
-- lldb 挂着时，App 启动要两三分钟；
-- 每 128 MB 内存池还要再等大约 30 秒。
+## Testing status
 
-只建议开发时用。
+The Chinese README has the detailed log. In short:
 
-## 许可
+**Verified:**
 
-**GNU GPL 第 3 版或更高版本**（GPL-3.0-or-later，见 `LICENSE.txt`）。分发编译好的 App（包括 IPA）时，必须同时提供对应的完整源代码。
+- On Linux: the C++ frontend builds against the real Azahar 2126.2 core, and the integration tests in `scripts/run-host-tests.sh` pass (boot, input, software rendering, CIA install with updates and DLC, rejection of encrypted CIAs, save states without leaks, joining an official `azahar-room`, lobby registration). The six included homebrew games each draw frames.
+- On the iOS simulator: the full core builds; the library, test rendering, CIA import and room hosting with Bonjour work.
+- On two iPhone 14 Pro Max (iOS 26): Vulkan rendering at 120 Hz; the interpreter and the debugger-script JIT; automatic CIA import; a dynarmic crash fixed (stale return-stack buffer after a mid-run cache flush) and three save-state memory problems fixed.
+- With a real game (the developer's own dump of Pokémon Sun): many hours of play across several sessions, including about 3.5 hours in one process and a 1 h 47 min run without JIT at 3× fast-forward, with in-game saves, battles and dozens of save states, without crashes.
+- Multiplayer between two iPhones: LAN discovery, joining, chat, a full Pokémon Sun link battle (with and without keys), lobby rooms, and local wireless (UDS) homebrew play over Wi-Fi only (Yahtzee3DS rounds; HexIsoPath turns in both directions, with pixel-identical boards on both phones).
 
-- 为什么是 GPLv3：Azahar 2126.2 里大部分文件是「GPLv2 or any later version」，但已有文件（例如 `src/core/core.cpp`）是「GPLv3 or any later version」，Azahar 现在整体也是 GPL-3.0；App 里还链接了 Apache-2.0 的 MoltenVK，它和 GPLv2 不兼容、和 GPLv3 兼容。所以整个 App 只能按 GPLv3 分发。本项目自己写的代码也以 GPL-3.0-or-later 发布。
-- App 里链接的第三方库及其许可证见 `THIRD_PARTY_NOTICES.md`，许可证全文在 `App/Licenses/`，App 内在「设置 › 关于 Bifold › 开源许可」。其中 SoundTouch、OpenAL Soft 是 LGPL，静态链接；因为整个 App 以 GPL 开源，用户可以取得全部源码重新编译和链接。
+**Not verified yet:**
 
-- 源码仓库：<https://github.com/Bifold-Emu/Bifold>。仓库里只有本项目的代码和对 Azahar 及其子模块的补丁（`patches/`）；Azahar 源码由 `scripts/bootstrap.sh` 按固定版本下载，然后打上补丁。所以某个版本的 App 对应的源码，就是同一个提交的本仓库加上 bootstrap 里写明的 Azahar 版本。
-- 除了下面这几款开源免费的自制游戏，本项目不包含、也不会下载任何游戏、系统固件或密钥。
-- App 里附带 6 款自制游戏（`App/Bundled/`，共约 2.5 MB），由各自的作者以开源许可发布，原样附带：2048（MIT）、Anarch（CC0）、Craftus Reloaded（MIT，纹理 XSSheep CC BY-SA）、HexIsoPath（MIT）、StarCruiser7（MIT）、Yahtzee3DS（GPL-3.0）。作者、许可证全文和源代码地址见 `App/Bundled/catalog.json` 和 `App/Bundled/licenses/`，App 内在「设置 › 预置自制游戏」。
-- Nintendo 3DS 是任天堂的商标。本项目与任天堂无关，也未获其授权或认可。
+- Compatibility with more commercial games.
+- Building the Docker images; multiplayer across the internet (through NAT).
+- Drag-and-drop through the Finder, iTunes or Files app UI (only simulated by writing files directly).
+- Real game updates and DLC (only tested with generated test CIAs).
+- The real StikDebug (only emulated with `scripts/jit/jitd.py`, which follows the same protocol).
+
+## License
+
+**GNU GPL version 3 or later** (GPL-3.0-or-later, see `LICENSE.txt`). If you distribute a built app (including an IPA), you must also provide the complete corresponding source.
+
+- Why GPLv3: most of Azahar 2126.2 is "GPLv2 or any later version", but some files (such as `src/core/core.cpp`) are "GPLv3 or any later version", and Azahar as a whole is GPL-3.0; the app also links Apache-2.0 MoltenVK, which is compatible with GPLv3 but not GPLv2. Bifold's own code is also released under GPL-3.0-or-later.
+- Third-party libraries and their licenses are listed in `THIRD_PARTY_NOTICES.md`, with full texts in `App/Licenses/` and in the app under Settings › About Bifold › Open-source licenses (设置 › 关于 Bifold › 开源许可). SoundTouch and OpenAL Soft are LGPL and statically linked; since the whole app is GPL, you can get all of the source to rebuild and relink.
+- This repository contains only Bifold's code and patches for Azahar and its submodules (`patches/`). `scripts/bootstrap.sh` downloads Azahar at a pinned version and applies the patches, so the source of an app version is this repository at the same commit plus the Azahar version named in bootstrap.
+- The six included homebrew games (`App/Bundled/`) are published by their authors under open licenses and shipped unchanged: 2048 (MIT), Anarch (CC0), Craftus Reloaded (MIT; textures by XSSheep, CC BY-SA), HexIsoPath (MIT), StarCruiser7 (MIT), Yahtzee3DS (GPL-3.0). Authors, license texts and source links are in `App/Bundled/catalog.json` and `App/Bundled/licenses/`, and in the app under Settings › Included homebrew games (设置 › 预置自制游戏). Apart from these, the project does not include or download any games, system firmware or keys.
+- Nintendo 3DS is a trademark of Nintendo. This project is not affiliated with, authorized or endorsed by Nintendo.
